@@ -2,10 +2,10 @@
   "status": "success",
   "source": "API ทวีชัย ๙ (สมาคมค้าทองคำ (สำรอง))",
   "kind": "gold_bar",
-  "buy": 58350.0,
-  "sell": 58550.0,
-  "ornamentBuy": 57183.52,
-  "ornamentSell": 59350.0,
+  "buy": 58250.0,
+  "sell": 58450.0,
+  "ornamentBuy": 57092.56,
+  "ornamentSell": 59250.0,
   "diff": null,
   "changeToday": -100.0,
   "changeLast": 50.0,
@@ -13,6 +13,6 @@
   "manual": false,
   "estimated": false,
   "disputed": false,
-  "updated_at": "01/12/2569 เวลา 17:07 น. (ครั้งที่ 28)",
-  "fetched_at": 1796124870
+  "updated_at": "02/12/2569 เวลา 15:58 น. (ครั้งที่ 29)",
+  "fetched_at": 1796203655
 }
