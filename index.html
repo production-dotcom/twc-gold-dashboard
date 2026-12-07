@@ -336,6 +336,17 @@
       0%,100% { opacity: 0.35; }
       50%      { opacity: 0.75; }
     }
+
+    /* ── เพลงพื้นหลัง (ไฟล์จากเครื่องนี้ ไม่ขึ้นเน็ต) ── */
+    #bgm-ui { position: fixed; right: 1.2vh; bottom: 3.6vh; z-index: 400; display: flex; gap: 0.8vh;
+              opacity: 0.25; transition: opacity .3s; }
+    #bgm-ui:hover, #bgm-ui.show { opacity: 1; }
+    #bgm-ui button { font: inherit; font-size: 1.8vh; padding: 0.6vh 1.2vh; border-radius: 99px; cursor: pointer;
+                     border: 1px solid rgba(245,200,66,0.5); background: rgba(40,10,0,0.75); color: #f5c842; }
+    #bgm-hint { position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); z-index: 400;
+                background: rgba(0,0,0,0.7); color: #fff; font-size: 1.8vh; padding: 0.8vh 1.6vh; border-radius: 99px;
+                pointer-events: none; }
+    #bgm-hint[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -864,6 +875,76 @@
       setTimeout(() => openPrizeReveal(prize), 400);
     }
 
+  </script>
+  <!-- เพลงพื้นหลัง: เลือกไฟล์จากเครื่องหน้าร้าน (เก็บใน IndexedDB ของเครื่องนี้ ไม่อัปโหลด) -->
+  <div id="bgm-ui">
+    <button id="bgm-toggle" title="เปิด/ปิดเพลง">🎵</button>
+    <button id="bgm-pick" title="เลือกไฟล์เพลง">เลือกเพลง</button>
+    <input type="file" id="bgm-file" accept="audio/*" hidden>
+  </div>
+  <div id="bgm-hint" hidden>แตะจอ 1 ครั้งเพื่อเปิดเพลง</div>
+  <audio id="bgm-audio" loop preload="auto"></audio>
+  <script>
+  (function () {
+    const audio = document.getElementById('bgm-audio');
+    const ui = document.getElementById('bgm-ui');
+    const hint = document.getElementById('bgm-hint');
+    const toggle = document.getElementById('bgm-toggle');
+    const fileIn = document.getElementById('bgm-file');
+    const DB = 'twcBgm', STORE = 'f', KEY = 'song';
+    let muted = false;
+    try { muted = localStorage.getItem('twcBgmMuted') === '1'; } catch (e) {}
+    audio.volume = 0.6;
+
+    function db() {
+      return new Promise((ok, no) => {
+        const r = indexedDB.open(DB, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore(STORE);
+        r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+      });
+    }
+    async function save(blob) {
+      const d = await db();
+      await new Promise((ok, no) => { const t = d.transaction(STORE, 'readwrite'); t.objectStore(STORE).put(blob, KEY); t.oncomplete = ok; t.onerror = () => no(t.error); });
+    }
+    async function load() {
+      const d = await db();
+      return new Promise((ok) => { const r = d.transaction(STORE).objectStore(STORE).get(KEY); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); });
+    }
+    function paint() { toggle.textContent = (muted || audio.paused) ? '🔇' : '🎵'; }
+
+    async function play() {
+      if (!audio.src || muted) { paint(); return; }
+      try { await audio.play(); hint.hidden = true; }
+      catch (e) { hint.hidden = false; }          // เบราว์เซอร์ยังไม่ให้เล่นจนกว่าจะแตะจอ
+      paint();
+    }
+    // แตะตรงไหนก็ได้ครั้งแรก = ปลดล็อกเสียง
+    document.addEventListener('pointerdown', () => { if (audio.src && audio.paused && !muted) play(); }, true);
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      try { localStorage.setItem('twcBgmMuted', muted ? '1' : '0'); } catch (err) {}
+      if (muted) audio.pause(); else play();
+      paint();
+    });
+    document.getElementById('bgm-pick').addEventListener('click', (e) => { e.stopPropagation(); fileIn.click(); });
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      audio.src = URL.createObjectURL(f);
+      muted = false;
+      try { localStorage.setItem('twcBgmMuted', '0'); } catch (e) {}
+      play();
+      try { await save(f); } catch (e) { console.warn('จำเพลงไม่ได้ (เครื่องนี้ไม่ให้เก็บ)', e); }
+    });
+    // ให้ปุ่มเห็นชัดขึ้นชั่วครู่ตอนขยับเมาส์
+    let t; document.addEventListener('pointermove', () => { ui.classList.add('show'); clearTimeout(t); t = setTimeout(() => ui.classList.remove('show'), 2500); });
+
+    load().then((blob) => { if (blob) { audio.src = URL.createObjectURL(blob); play(); } else paint(); })
+          .catch(() => paint());
+  })();
   </script>
 </body>
 </html>
