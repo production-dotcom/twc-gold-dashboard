@@ -470,7 +470,7 @@
     const ORNAMENT_BUY_DISCOUNT = 4500;
 
     // ── แหล่งราคา (เรียงตามความสด) — ล้มตัวหนึ่งก็ไปตัวถัดไป ──
-    // 1-2) API ทวีชัย ๙ (2 service แยกกันบน Cloud Run)  3) gold.json ที่ GitHub Actions เขียนไว้ข้างหน้านี้
+    // 1) API ทวีชัย ๙ (twc-backoffice)  2) gold.json ที่ GitHub Actions เขียนไว้ข้างหน้านี้ (API ล่ม → อ่านสมาคมตรง)
     function parseLocal(d) {
       if (d?.status !== 'success' || !d.buy || !d.sell) return null;
       return {
@@ -491,7 +491,6 @@
 
     const SOURCES = [
       { url: () => 'https://admin.twc9sai5.com/api/gold-price', parse: parseApi },
-      { url: () => 'https://app.twc9sai5.com/api/gold-price',   parse: parseApi },
       { url: () => 'gold.json?t=' + Date.now(),                 parse: parseLocal }
     ];
 
