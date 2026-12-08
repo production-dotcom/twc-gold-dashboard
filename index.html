@@ -336,6 +336,16 @@
       0%,100% { opacity: 0.35; }
       50%      { opacity: 0.75; }
     }
+
+    /* ── เพลงพื้นหลัง (bgm.mp3) ── */
+    #bgm-toggle { position: fixed; right: 1.2vh; bottom: 3.6vh; z-index: 400; font: inherit; font-size: 1.8vh;
+                  padding: 0.6vh 1.2vh; border-radius: 99px; cursor: pointer; opacity: 0.25; transition: opacity .3s;
+                  border: 1px solid rgba(245,200,66,0.5); background: rgba(40,10,0,0.75); color: #f5c842; }
+    #bgm-toggle:hover { opacity: 1; }
+    #bgm-hint { position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%); z-index: 400;
+                background: rgba(0,0,0,0.7); color: #fff; font-size: 1.8vh; padding: 0.8vh 1.6vh; border-radius: 99px;
+                pointer-events: none; }
+    #bgm-hint[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -863,6 +873,37 @@
       setTimeout(() => openPrizeReveal(prize), 400);
     }
 
+  </script>
+  <!-- เพลงพื้นหลัง: bgm.mp3 เล่นวน · แตะจอครั้งแรกปลดล็อกเสียง · ปุ่ม 🎵 ปิด/เปิด (จำต่อเครื่อง) -->
+  <button id="bgm-toggle" title="เปิด/ปิดเพลง">🎵</button>
+  <div id="bgm-hint" hidden>แตะจอ 1 ครั้งเพื่อเปิดเพลง</div>
+  <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
+  <script>
+  (function () {
+    const audio = document.getElementById('bgm-audio');
+    const hint = document.getElementById('bgm-hint');
+    const btn = document.getElementById('bgm-toggle');
+    let muted = false;
+    try { muted = localStorage.getItem('twcBgmMuted') === '1'; } catch (e) {}
+    audio.volume = 0.6;
+    const paint = () => { btn.textContent = (muted || audio.paused) ? '🔇' : '🎵'; };
+    async function play() {
+      if (muted) { hint.hidden = true; paint(); return; }
+      try { await audio.play(); hint.hidden = true; }
+      catch (e) { hint.hidden = false; }      // เบราว์เซอร์ยังไม่ให้เล่นจนกว่าจะแตะจอ
+      paint();
+    }
+    document.addEventListener('pointerdown', () => { if (audio.paused && !muted) play(); }, true);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      try { localStorage.setItem('twcBgmMuted', muted ? '1' : '0'); } catch (err) {}
+      if (muted) audio.pause(); else play();
+      paint();
+    });
+    audio.addEventListener('play', paint); audio.addEventListener('pause', paint);
+    play();
+  })();
   </script>
 </body>
 </html>
