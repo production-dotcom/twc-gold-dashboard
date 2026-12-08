@@ -225,23 +225,21 @@
 
     /* ══ ธีมคริสต์มาส/ปีใหม่ (เปิดเอง 1 ธ.ค. – 6 ม.ค. · ทดสอบ ?xmas=1 · ปิด ?xmas=0) ══ */
     #xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 290; }
-    .xmas-tree { position: absolute; bottom: 0.6vh; font-size: 7vh; line-height: 1; pointer-events: none;
-                 filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
+    .xmas-tree { position: absolute; bottom: 0.6vh; font-size: 7vh; line-height: 1; pointer-events: none; }
     .xmas-tree.l { left: 2vw; } .xmas-tree.r { right: 2vw; }
     .xmas-lights { position: absolute; left: 0; right: 0; bottom: -1.1vh; height: 2.2vh; display: flex;
                    justify-content: space-around; pointer-events: none; z-index: 5; }
     .xmas-lights i { width: 1.1vh; height: 1.6vh; border-radius: 50% 50% 45% 45%; display: block;
                      animation: xmas-blink 1.6s ease-in-out infinite; }
-    .xmas-lights i:nth-child(4n+1) { background: #ff3b3b; box-shadow: 0 0 1vh #ff3b3b; }
-    .xmas-lights i:nth-child(4n+2) { background: #ffd23b; box-shadow: 0 0 1vh #ffd23b; animation-delay: .4s; }
-    .xmas-lights i:nth-child(4n+3) { background: #3bff7a; box-shadow: 0 0 1vh #3bff7a; animation-delay: .8s; }
-    .xmas-lights i:nth-child(4n+4) { background: #3bc6ff; box-shadow: 0 0 1vh #3bc6ff; animation-delay: 1.2s; }
+    .xmas-lights i:nth-child(4n+1) { background: #ff3b3b; }
+    .xmas-lights i:nth-child(4n+2) { background: #ffd23b; animation-delay: .4s; }
+    .xmas-lights i:nth-child(4n+3) { background: #3bff7a; animation-delay: .8s; }
+    .xmas-lights i:nth-child(4n+4) { background: #3bc6ff; animation-delay: 1.2s; }
     @keyframes xmas-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
     /* บินขวา→ซ้าย (ทิศที่อีโมจิกวางหัน) · อยู่หลังโลโก้/ชื่อร้าน */
     .header-section > :not(#xmas-sleigh):not(.xmas-lights):not(.xmas-tree) { position: relative; z-index: 2; }
     #xmas-sleigh { position: absolute; top: 0.8vh; left: 0; z-index: 1; pointer-events: none; white-space: nowrap;
-                   font-size: 4.6vh; line-height: 1; transform: translateX(110vw); will-change: transform;
-                   filter: drop-shadow(0 4px 6px rgba(0,0,0,0.55)); }
+                   font-size: 4.6vh; line-height: 1; transform: translateX(110vw); will-change: transform; }
     #xmas-sleigh.fly { animation: xmas-fly 14s linear forwards; }
     #xmas-sleigh .bob { display: inline-block; animation: xmas-bob 1.2s ease-in-out infinite; }
     #xmas-sleigh .bob:nth-child(2) { animation-delay: .15s; } #xmas-sleigh .bob:nth-child(3) { animation-delay: .3s; }
@@ -472,7 +470,7 @@
   <!-- เพลงพื้นหลัง: bgm.mp3 เล่นวน · แตะจอครั้งแรกปลดล็อกเสียง · ปุ่ม 🎵 ปิด/เปิด (จำต่อเครื่อง) -->
   <button id="bgm-toggle" title="เปิด/ปิดเพลง">🎵</button>
   <div id="bgm-hint" hidden>แตะจอ 1 ครั้งเพื่อเปิดเพลง</div>
-  <audio id="bgm-audio" src="bgm.mp3" loop preload="auto"></audio>
+  <audio id="bgm-audio" src="bgm.mp3" loop preload="none"></audio>
   <script>
   (function () {
     const audio = document.getElementById('bgm-audio');
@@ -507,13 +505,17 @@
     const d = new Date(), m = d.getMonth(), day = d.getDate();
     const season = (m === 11) || (m === 0 && day <= 6);      // 1 ธ.ค. – 6 ม.ค.
     if (q === '0' || (!season && q !== '1')) return;
+    // เครื่องสเปกต่ำ (กล่อง Android/จอทีวี) → โหมดเบา: หิมะน้อย 20fps ไม่มีเลื่อนซานต้าบิน
+    const LITE = new URLSearchParams(location.search).get('lite') === '1' || /Android/i.test(navigator.userAgent)
+      || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2
+      || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // ไฟประดับ + ต้นคริสต์มาส + คำอวยพร ที่หัวจอ
     const head = document.querySelector('.header-section');
     if (head) {
       const lights = document.createElement('div');
       lights.className = 'xmas-lights';
-      lights.innerHTML = '<i></i>'.repeat(28);
+      lights.innerHTML = '<i></i>'.repeat(LITE ? 12 : 18);
       head.appendChild(lights);
       head.insertAdjacentHTML('beforeend', '<div class="xmas-tree l">🎄</div><div class="xmas-tree r">🎄</div>');
       const greet = document.createElement('div');
@@ -529,7 +531,7 @@
     sleigh.innerHTML = '<span class="bob">🦌</span><span class="bob">🦌</span><span class="bob">🦌</span>&nbsp;<span class="bob">🛷<span class="santa">🎅</span></span>';
     (head || document.body).appendChild(sleigh);
     function fly() { sleigh.classList.remove('fly'); void sleigh.offsetWidth; sleigh.classList.add('fly'); }
-    setTimeout(fly, 3000); setInterval(fly, 45000);
+    if (!LITE) { setTimeout(fly, 3000); setInterval(fly, 45000); } else sleigh.remove();
 
     // หิมะตก (canvas เบาๆ ไม่บังราคา)
     const cv = document.createElement('canvas');
@@ -538,8 +540,7 @@
     const ctx = cv.getContext('2d');
     let W, H, flakes = [];
     function size() {
-      const r = window.devicePixelRatio || 1;
-      W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+      W = innerWidth; H = innerHeight; cv.width = W; cv.height = H;      // 1x เสมอ (จอ 4K ไม่ต้องวาด 4 เท่า)
     }
     function mk(top) {
       const z = Math.random();
@@ -547,17 +548,24 @@
                a: 0.35 + z * 0.55, w: Math.random() * Math.PI * 2, s: 0.01 + Math.random() * 0.02 };
     }
     size(); addEventListener('resize', size);
-    const N = Math.round(Math.min(140, W * H / 9000));
+    const N = LITE ? 35 : Math.round(Math.min(80, W * H / 14000));
     for (let i = 0; i < N; i++) flakes.push(mk(false));
-    (function tick() {
+    const FRAME = 1000 / (LITE ? 20 : 30);
+    let last = 0;
+    ctx.fillStyle = '#fff';
+    (function tick(now) {
+      requestAnimationFrame(tick);
+      if (now - last < FRAME) return;
+      const k = last ? Math.min(3, (now - last) / 16.7) : 1;   // ความเร็วคงที่ไม่ว่าเฟรมเรตเท่าไร
+      last = now;
       ctx.clearRect(0, 0, W, H);
       for (const f of flakes) {
-        f.y += f.v; f.w += f.s; f.x += Math.sin(f.w) * 0.5;
+        f.y += f.v * k; f.w += f.s * k; f.x += Math.sin(f.w) * 0.5 * k;
         if (f.y > H + 5) Object.assign(f, mk(true));
-        ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.globalAlpha = f.a; ctx.fillRect(f.x, f.y, f.r * 1.6, f.r * 1.6);   // สี่เหลี่ยมเล็กๆ เบากว่าวาดวงกลม
       }
-      requestAnimationFrame(tick);
-    })();
+    })(0);
+    // แท็บไม่ได้แสดง (ปิดจอ/สลับแอป) → rAF หยุดเองอยู่แล้ว
   })();
   </script>
 </body>
