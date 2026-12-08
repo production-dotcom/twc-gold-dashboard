@@ -225,6 +225,11 @@
 
     /* ══ ธีมคริสต์มาส/ปีใหม่ (เปิดเอง 1 ธ.ค. – 6 ม.ค. · ทดสอบ ?xmas=1 · ปิด ?xmas=0) ══ */
     #xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 290; }
+    /* โหมดเบา: หิมะ CSS (GPU เลื่อนให้ ไม่ใช้ CPU วาดทุกเฟรม) */
+    #xmas-snow-lite { position: fixed; inset: 0; pointer-events: none; z-index: 290; overflow: hidden; }
+    #xmas-snow-lite b { position: absolute; top: -2vh; width: .7vh; height: .7vh; border-radius: 50%; background: #fff;
+                        opacity: .7; will-change: transform; animation: xmas-fall linear infinite; }
+    @keyframes xmas-fall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(3vw, 104vh, 0); } }
     .xmas-tree { position: absolute; bottom: 0.6vh; font-size: 7vh; line-height: 1; pointer-events: none; }
     .xmas-tree.l { left: 2vw; } .xmas-tree.r { right: 2vw; }
     .xmas-lights { position: absolute; left: 0; right: 0; bottom: -1.1vh; height: 2.2vh; display: flex;
@@ -533,7 +538,20 @@
     function fly() { sleigh.classList.remove('fly'); void sleigh.offsetWidth; sleigh.classList.add('fly'); }
     if (!LITE) { setTimeout(fly, 3000); setInterval(fly, 45000); } else sleigh.remove();
 
-    // หิมะตก (canvas เบาๆ ไม่บังราคา)
+    // หิมะตก — โหมดเบาใช้ CSS 18 เกล็ด · ปกติใช้ canvas
+    if (LITE) {
+      const box = document.createElement('div');
+      box.id = 'xmas-snow-lite';
+      let h = '';
+      for (let i = 0; i < 18; i++) {
+        const sz = (0.4 + Math.random() * 0.6).toFixed(2);
+        h += '<b style="left:' + (Math.random() * 100).toFixed(1) + 'vw;width:' + sz + 'vh;height:' + sz + 'vh;animation-duration:'
+           + (9 + Math.random() * 9).toFixed(1) + 's;animation-delay:-' + (Math.random() * 18).toFixed(1) + 's"></b>';
+      }
+      box.innerHTML = h;
+      document.body.appendChild(box);
+      return;
+    }
     const cv = document.createElement('canvas');
     cv.id = 'xmas-snow';
     document.body.appendChild(cv);
