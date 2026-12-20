@@ -7,12 +7,12 @@
   "ornamentBuy": 58017.32,
   "ornamentSell": 60200.0,
   "diff": "",
-  "changeToday": 250.0,
-  "changeLast": 250.0,
+  "changeToday": 0.0,
+  "changeLast": 0.0,
   "stale": false,
   "manual": false,
   "estimated": false,
   "disputed": false,
-  "updated_at": "19/12/2569 เวลา 09:00 น. (ครั้งที่ 1)",
-  "fetched_at": 1797647367
+  "updated_at": "20/12/2569 เวลา 09:31 น. (ครั้งที่ 1)",
+  "fetched_at": 1797745255
 }
