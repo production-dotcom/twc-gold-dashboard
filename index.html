@@ -505,11 +505,29 @@
     const hint = document.getElementById('bgm-hint');
     try { localStorage.removeItem('twcBgmMuted'); } catch (e) {}   // ล้างค่าปิดเสียงเก่าที่เคยกดไว้
     audio.volume = 0.6;
+    let pos = 0, lastT = -1, stuck = 0;       // pos = ตำแหน่งล่าสุด ใช้เล่นต่อหลังเน็ตหลุด
     async function play() {
       try { await audio.play(); hint.hidden = true; }
-      catch (e) { hint.hidden = false; }      // เบราว์เซอร์ยังไม่ให้เล่นจนกว่าจะแตะจอ
+      catch (e) { if (e.name === 'NotAllowedError') hint.hidden = false; }   // เบราว์เซอร์รอให้แตะจอก่อน
     }
-    document.addEventListener('pointerdown', () => { if (audio.paused) play(); }, true);
+    function reload() {                        // โหลดเพลงใหม่แล้วเล่นต่อจากที่ค้าง
+      const at = pos;
+      audio.load();
+      if (at > 0) audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; }, { once: true });
+      play();
+    }
+    // จอสัมผัส: Chrome นับว่า "แตะแล้ว" ตอนยกนิ้ว (pointerup/click) ไม่ใช่ตอนกด · keydown = รีโมตทีวี
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev =>
+      document.addEventListener(ev, () => { if (audio.paused) play(); }, true));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && audio.paused) play(); });
+    // เฝ้าทุก 10 วิ: เพลงหยุด/ผิดพลาด/ค้างเกิน 30 วิ → เล่นต่อเอง
+    setInterval(() => {
+      if (document.hidden) return;
+      if (audio.error) { stuck = 0; reload(); return; }
+      if (audio.paused) { stuck = 0; play(); return; }
+      if (audio.currentTime === lastT) { if (++stuck >= 3) { stuck = 0; reload(); } return; }
+      stuck = 0; lastT = pos = audio.currentTime;
+    }, 10000);
     play();
   })();
   </script>
