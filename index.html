@@ -282,20 +282,20 @@
   <!-- ══ SECTIONS 2-4: Price Rows ══ -->
   <!-- ป้ายแจ้งร้านปิด: แก้วันที่ที่ CLOSE_FROM/CLOSE_TO ในสคริปต์ด้านล่าง · ขึ้นเองล่วงหน้า หายเองหลังวันสุดท้าย -->
   <div id="closed-notice" hidden>
-    <div class="t1" id="cn-t1">📢 ร้านหยุด 31 ธ.ค. 69 – 2 ม.ค. 70</div>
-    <div class="t2" id="cn-t2">เปิดทำการตามปกติ 3 ม.ค. 70 · ขอบคุณลูกค้าทุกท่าน</div>
+    <div class="t1" id="cn-t1">📢 ร้านหยุด 31 ธ.ค. 69 – 3 ม.ค. 70</div>
+    <div class="t2" id="cn-t2">เปิดทำการตามปกติ 4 ม.ค. 70 · ขอบคุณลูกค้าทุกท่าน</div>
   </div>
   <script>
   (function () {
     const CLOSE_FROM = new Date(2026, 11, 31);        // 31 ธ.ค. 2569
-    const CLOSE_TO   = new Date(2027, 0, 2, 23, 59);  // 2 ม.ค. 2570
+    const CLOSE_TO   = new Date(2027, 0, 3, 23, 59);  // 3 ม.ค. 2570
     const SHOW_FROM  = new Date(2026, 11, 18);        // เริ่มแจ้งล่วงหน้า
     const q = new URLSearchParams(location.search).get('closed');
     const now = new Date();
     if (q === '0') return;
     if (q !== '1' && (now < SHOW_FROM || now > CLOSE_TO)) return;
     if (now >= CLOSE_FROM && now <= CLOSE_TO)          // ช่วงที่ปิดจริง
-      document.getElementById('cn-t1').textContent = '🔒 วันนี้ร้านปิด (31 ธ.ค. – 2 ม.ค.)';
+      document.getElementById('cn-t1').textContent = '🔒 วันนี้ร้านปิด (31 ธ.ค. – 3 ม.ค.)';
     document.getElementById('closed-notice').hidden = false;
   })();
   </script>
